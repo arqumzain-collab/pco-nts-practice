@@ -67,21 +67,23 @@ const socialLinks = [
 
 export default function HomePage() {
   return (
-    <>
-      <section className="bg-white text-navy">
+    <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-[#0A1128] via-[#14265A] to-[#1E3A8A]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[42rem] bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),transparent_68%)]" />
+      <div className="relative z-10">
+      <section className="bg-transparent text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-24">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-navy">POLICE COMMUNICATION OFFICER • NTS</p>
-            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight sm:text-5xl">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-sky-200">POLICE COMMUNICATION OFFICER • NTS</p>
+            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight text-white sm:text-5xl">
               Test Yourself for PCO Exam
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
+            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-300">
               Ten practice tests, one question at a time, with detailed answer reviews to help you track your readiness.
             </p>
             <LandingAuthActions />
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <p className="text-sm font-semibold text-navy">Each practice test</p>
+          <div className="rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+            <p className="text-sm font-semibold text-white">Each practice test</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {[
                 ["120", "MCQs"],
@@ -89,20 +91,20 @@ export default function HomePage() {
                 ["10 min", "Typing timer"],
                 ["150", "Total marks"],
               ].map(([value, label]) => (
-                <div key={label} className="rounded-xl bg-action-soft p-4">
+                <div key={label} className="rounded-xl border border-white/10 bg-white/10 p-4">
                   <p className="text-2xl font-extrabold">{value}</p>
-                  <p className="mt-1 text-sm text-slate-600">{label}</p>
+                  <p className="mt-1 text-sm text-slate-300">{label}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-5 text-sm leading-6 text-slate-600">
+            <p className="mt-5 text-sm leading-6 text-slate-300">
               Each test includes 120 MCQs, a 150-minute MCQ timer, and 30 typing marks for 150 total marks.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-slate-200 bg-white">
+      <section className="border-y border-slate-200 bg-[#F1F5F9]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[0.7fr_1.3fr] md:items-center">
           <div>
             <p className="text-sm font-bold uppercase tracking-wide text-sky-700">Syllabus</p>
@@ -116,24 +118,24 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section aria-labelledby="pco-responsibilities-title" className="bg-gradient-to-br from-sky-50 via-white to-indigo-50 px-4 py-14 sm:px-6 sm:py-16">
+      <section aria-labelledby="pco-responsibilities-title" className="bg-[#0A1128] px-4 py-14 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-sky-700">Role &amp; responsibilities</p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl" id="pco-responsibilities-title">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-sky-300">Role &amp; responsibilities</p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl" id="pco-responsibilities-title">
               Police Communication Officer (PCO)
             </h2>
           </div>
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pcoResponsibilities.map((responsibility, index) => (
               <article
-                className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-lg sm:p-6"
+                className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/10 p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300/50 hover:bg-white/15 hover:shadow-lg sm:p-6"
                 key={responsibility}
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-action-soft text-sm font-extrabold text-navy transition group-hover:bg-action group-hover:text-white">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-sm font-extrabold text-sky-200 transition group-hover:bg-action group-hover:text-white">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <p className="text-sm leading-7 text-slate-700 sm:text-base">{responsibility}</p>
+                <p className="text-sm leading-7 text-slate-200 sm:text-base">{responsibility}</p>
               </article>
             ))}
           </div>
@@ -189,6 +191,7 @@ export default function HomePage() {
           <p className="text-xs text-slate-300">© {new Date().getFullYear()} Hafiz Arqum Zain. All Rights Reserved.</p>
         </div>
       </footer>
-    </>
+      </div>
+    </div>
   );
 }

@@ -264,7 +264,7 @@ export function LandingAuthActions() {
             Go to Dashboard
           </Link>
           <button
-            className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-navy hover:bg-white"
+            className="rounded-lg border border-white bg-white px-5 py-3 font-bold text-navy hover:bg-slate-100"
             onClick={() => void signOut()}
             type="button"
           >
@@ -276,7 +276,7 @@ export function LandingAuthActions() {
           <Link className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" href="/login">
             Login
           </Link>
-          <Link className="rounded-lg border border-slate-300 px-5 py-3 font-semibold hover:bg-white" href="/register">
+          <Link className="rounded-lg border border-white bg-white px-5 py-3 font-semibold text-navy hover:bg-slate-100" href="/register">
             Register
           </Link>
         </>
