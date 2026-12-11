@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
@@ -11,7 +11,6 @@ type AuthFormProps = {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -47,12 +46,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         setNotice("Account created. Check your email to confirm the account, then sign in.");
         return;
       }
-      const requestedPath = searchParams.get("next");
-      const destination =
-        requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
-          ? requestedPath
-          : "/dashboard";
-      router.replace(destination);
+      router.replace("/dashboard");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to authenticate.");
@@ -111,11 +105,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         {mode === "login" ? "New candidate?" : "Already registered?"}{" "}
         <Link
           className="font-semibold text-navy hover:underline"
-          href={`${mode === "login" ? "/register" : "/login"}${
-            searchParams.get("next")
-              ? `?next=${encodeURIComponent(searchParams.get("next") ?? "")}`
-              : ""
-          }`}
+          href={mode === "login" ? "/register" : "/login"}
         >
           {mode === "login" ? "Create an account" : "Sign in"}
         </Link>

@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
-import { tests } from "@/lib/test-definitions";
+
+const testCategories = [
+  { name: "Easy Test", testIds: [1, 2, 3] },
+  { name: "Medium Test", testIds: [4, 5, 6, 7] },
+  { name: "Hard Test", testIds: [8, 9, 10] },
+];
 
 function getDisplayName(user: { email?: string; user_metadata?: Record<string, unknown> }) {
   const fullName = user.user_metadata?.full_name;
@@ -16,23 +21,30 @@ function getDisplayName(user: { email?: string; user_metadata?: Record<string, u
 export function AuthNav() {
   const router = useRouter();
   const [user, setUser] = useState<{ displayName: string; email: string } | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [logoutError, setLogoutError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
 
     void supabase.auth.getSession().then(({ data }) => {
       const sessionUser = data.session?.user;
       setUser(sessionUser
         ? { displayName: getDisplayName(sessionUser), email: sessionUser.email ?? "" }
         : null);
+      setAuthLoading(false);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session
         ? { displayName: getDisplayName(session.user), email: session.user.email ?? "" }
         : null);
+      setAuthLoading(false);
     });
 
     return () => subscription.unsubscribe();
@@ -70,15 +82,17 @@ export function AuthNav() {
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      <Link className="flex items-center gap-2 hover:text-action" href="/">
-        <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m3 10 9-7 9 7" />
-          <path d="M5 9v11h14V9M9 20v-6h6v6" />
-        </svg>
-        Home
-      </Link>
       {user ? (
         <>
+          <Link className="flex items-center gap-2 hover:text-action" href="/dashboard">
+            <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="8" height="8" rx="1.5" />
+              <rect x="13" y="3" width="8" height="5" rx="1.5" />
+              <rect x="13" y="10" width="8" height="11" rx="1.5" />
+              <rect x="3" y="13" width="8" height="8" rx="1.5" />
+            </svg>
+            Dashboard
+          </Link>
           <span className="hidden max-w-40 truncate sm:inline" title={user.displayName}>{user.displayName}</span>
           <button
             className="rounded-md border border-white/40 px-3 py-2 font-semibold hover:bg-white/10"
@@ -88,7 +102,7 @@ export function AuthNav() {
             Logout
           </button>
         </>
-      ) : (
+      ) : !authLoading ? (
         <>
           <Link className="hover:text-action" href="/login">Login</Link>
           <Link
@@ -98,7 +112,7 @@ export function AuthNav() {
             Register
           </Link>
         </>
-      )}
+      ) : null}
       {logoutError && <span className="text-xs text-red-200" role="alert">{logoutError}</span>}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50" onClick={() => setSidebarOpen(false)}>
@@ -128,16 +142,42 @@ export function AuthNav() {
               <Link className="rounded-lg px-3 py-2 font-semibold hover:bg-action-soft" href="/dashboard" onClick={() => setSidebarOpen(false)}>
                 Dashboard
               </Link>
-              {tests.map((test) => (
-                <Link
-                  className="block w-full rounded-lg px-3 py-2 font-semibold hover:bg-action-soft"
-                  href={`/test/${test.id}?restart=1`}
-                  key={test.id}
-                  onClick={() => setSidebarOpen(false)}
-                >
-                  Test {test.id}
-                </Link>
-              ))}
+              <hr className="my-3 border-slate-200" />
+              <p className="px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                TEST CATEGORIES
+              </p>
+              {testCategories.map(({ name, testIds }) => {
+                const expanded = expandedCategory === name;
+                const categoryId = `sidebar-${name.toLowerCase().replace(/ /g, "-")}`;
+                return (
+                  <div key={name}>
+                    <button
+                      aria-controls={categoryId}
+                      aria-expanded={expanded}
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-semibold hover:bg-action-soft"
+                      onClick={() => setExpandedCategory(expanded ? null : name)}
+                      type="button"
+                    >
+                      {name}
+                      <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+                    </button>
+                    {expanded && (
+                      <div className="flex flex-col gap-1 pl-3" id={categoryId}>
+                        {testIds.map((testId) => (
+                          <Link
+                            className="block w-full rounded-lg px-3 py-2 hover:bg-action-soft"
+                            href={`/test/${testId}?restart=1`}
+                            key={testId}
+                            onClick={() => setSidebarOpen(false)}
+                          >
+                            Test {testId}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </nav>
             <hr className="my-5 border-slate-200" />
             <Link
@@ -150,6 +190,98 @@ export function AuthNav() {
           </aside>
         </div>
       )}
+    </div>
+  );
+}
+
+export function LandingAuthActions() {
+  const router = useRouter();
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [logoutError, setLogoutError] = useState("");
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setSignedIn(false);
+      return;
+    }
+
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setSignedIn(Boolean(session));
+    });
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setLogoutError(error.message);
+        setSignedIn(false);
+        return;
+      }
+      setSignedIn(Boolean(data.session));
+    }).catch((cause: unknown) => {
+      if (active) {
+        setLogoutError(cause instanceof Error ? cause.message : "Unable to check your sign-in status.");
+        setSignedIn(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  async function signOut() {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setLogoutError("Supabase is not configured.");
+      return;
+    }
+
+    setLogoutError("");
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        setLogoutError(error.message);
+        return;
+      }
+      setSignedIn(false);
+      router.refresh();
+    } catch (cause) {
+      setLogoutError(cause instanceof Error ? cause.message : "Unable to log out.");
+    }
+  }
+
+  if (signedIn === null) {
+    return <div aria-label="Checking sign-in status" className="mt-8 min-h-12" role="status" />;
+  }
+
+  return (
+    <div className="mt-8 flex flex-wrap gap-3">
+      {signedIn ? (
+        <>
+          <Link className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" href="/dashboard">
+            Go to Dashboard
+          </Link>
+          <button
+            className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-navy hover:bg-white"
+            onClick={() => void signOut()}
+            type="button"
+          >
+            Logout
+          </button>
+        </>
+      ) : (
+        <>
+          <Link className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" href="/login">
+            Login
+          </Link>
+          <Link className="rounded-lg border border-slate-300 px-5 py-3 font-semibold hover:bg-white" href="/register">
+            Register
+          </Link>
+        </>
+      )}
+      {logoutError && <p className="w-full text-sm font-medium text-red-700" role="alert">{logoutError}</p>}
     </div>
   );
 }

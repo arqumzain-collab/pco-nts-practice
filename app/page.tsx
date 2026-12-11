@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { tests } from "@/lib/test-definitions";
+import { LandingAuthActions } from "@/components/auth-nav";
 
 export const revalidate = 3600;
 
@@ -11,6 +11,19 @@ const categorySummary = [
   "Artificial Intelligence",
   "Data Sciences",
   "General Knowledge",
+];
+
+const pcoResponsibilities = [
+  "Handled and processed police and emergency response requests via electronic communication systems.",
+  "Delivered prompt, professional, and appropriate responses to emergency calls.",
+  "Monitored CCTV systems and ensured accurate display and surveillance coverage.",
+  "Assessed call nature and circumstances by analyzing caller information alongside PPIC3 Centre data and SOPs, conducting risk evaluations to determine urgency and criticality.",
+  "Determined and initiated appropriate actions based on situational requirements.",
+  "Managed caller expectations and directed or referred cases in line with PPIC3 Centre protocols, including redirecting non-police matters to relevant agencies.",
+  "Prepared and maintained accurate reports, forwarding them to appropriate authorities when required.",
+  "Ensured strict adherence to PPIC3 Centre policies and standard operating procedures (SOPs).",
+  "Maintained confidentiality and security of sensitive information.",
+  "Carried out additional duties as assigned by senior management.",
 ];
 
 const socialLinks = [
@@ -65,10 +78,7 @@ export default function HomePage() {
             <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
               Ten practice tests, one question at a time, with detailed answer reviews to help you track your readiness.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" href="/dashboard">Go to dashboard</Link>
-              <Link className="rounded-lg border border-slate-300 px-5 py-3 font-semibold hover:bg-white" href="/login">Login / Register</Link>
-            </div>
+            <LandingAuthActions />
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <p className="text-sm font-semibold text-navy">Each practice test</p>
@@ -92,40 +102,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-navy">Practice sets</p>
-            <h2 className="mt-2 text-3xl font-bold text-navy">Choose a test</h2>
-          </div>
-          <p className="text-sm text-slate-500">Every test includes 120 MCQs, a typing test, and a full review.</p>
-        </div>
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tests.map((test) => (
-            <article key={test.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="flex items-center justify-between">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-action font-extrabold text-white shadow-sm">{String(test.id).padStart(2, "0")}</span>
-                <span className="rounded-full bg-action-soft px-3 py-1 text-xs font-bold text-navy">{test.questionCount + 30} Marks</span>
-              </div>
-              <h3 className="mt-5 text-xl font-bold text-navy">{test.title}</h3>
-              <p className="mt-2 text-sm text-slate-600">120 MCQs - 150 Marks - 150 Minutes</p>
-              <Link className="mt-5 inline-flex w-full justify-center rounded-lg bg-sky-gradient px-4 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" href={`/test/${test.id}?restart=1`}>
-                Open test
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="border-y border-slate-200 bg-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[0.7fr_1.3fr] md:items-center">
           <div>
-            <h2 className="text-2xl font-bold text-navy">Balanced coverage</h2>
-            <p className="mt-2 text-slate-600">Questions are distributed across the requested topic groups.</p>
+            <p className="text-sm font-bold uppercase tracking-wide text-sky-700">Syllabus</p>
+            <h2 className="mt-2 text-2xl font-bold text-navy">Six subject areas</h2>
+            <p className="mt-2 text-slate-600">Prepare across the core topics covered in the PCO practice tests.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {categorySummary.map((category) => (
               <span key={category} className="rounded-full border border-slate-200 bg-action-soft px-4 py-2 text-sm font-medium text-slate-700">{category}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="pco-responsibilities-title" className="bg-gradient-to-br from-sky-50 via-white to-indigo-50 px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-sky-700">Role &amp; responsibilities</p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl" id="pco-responsibilities-title">
+              Police Communication Officer (PCO)
+            </h2>
+          </div>
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {pcoResponsibilities.map((responsibility, index) => (
+              <article
+                className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-lg sm:p-6"
+                key={responsibility}
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-action-soft text-sm font-extrabold text-navy transition group-hover:bg-action group-hover:text-white">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="text-sm leading-7 text-slate-700 sm:text-base">{responsibility}</p>
+              </article>
             ))}
           </div>
         </div>
