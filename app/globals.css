@@ -39,6 +39,25 @@ textarea:focus-visible {
   display: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-ready="true"] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 360ms ease-out,
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  [data-reveal-ready="true"][data-revealed="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media print {
   body {
     background: white;

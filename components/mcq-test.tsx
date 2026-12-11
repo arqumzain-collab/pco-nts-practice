@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getLocalQuestion } from "@/lib/client-test-questions";
 import { testsById } from "@/lib/test-definitions";
+import type { PublicQuestion } from "@/lib/types";
 
 const storagePrefix = "pco-answers-";
 const startPrefix = "pco-start-";
@@ -16,6 +16,20 @@ function formatTime(seconds: number) {
   ).padStart(2, "0")}:${String(safe % 60).padStart(2, "0")}`;
 }
 
+function isPublicQuestion(value: unknown): value is PublicQuestion {
+  if (!value || typeof value !== "object") return false;
+  const question = value as Record<string, unknown>;
+  return (
+    Number.isInteger(question.id) &&
+    typeof question.question === "string" &&
+    Array.isArray(question.options) &&
+    question.options.length === 4 &&
+    question.options.every((option) => typeof option === "string") &&
+    typeof question.subject === "string" &&
+    Number.isInteger(question.order)
+  );
+}
+
 export function McqTest({ testId, startFresh = false }: { testId: number; startFresh?: boolean }) {
   const router = useRouter();
   const test = testsById.get(testId);
@@ -24,7 +38,9 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
   const durationSeconds = durationMinutes * 60;
   const attemptId = testId <= 2 ? `easy-${testId}` : String(testId - 2);
   const [order, setOrder] = useState(1);
-  const question = useMemo(() => getLocalQuestion(testId, order), [order, testId]);
+  const [testQuestions, setTestQuestions] = useState<PublicQuestion[]>([]);
+  const [questionsLoading, setQuestionsLoading] = useState(true);
+  const question = testQuestions[order - 1] ?? null;
   const title = test?.title ?? `Practice Test ${testId}`;
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [answeredOrders, setAnsweredOrders] = useState<number[]>([]);
@@ -68,6 +84,46 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
   }, [attemptId, durationSeconds, router, startFresh, testId]);
 
   useEffect(() => {
+    let active = true;
+    setQuestionsLoading(true);
+    setTestQuestions([]);
+    setError("");
+
+    fetch(`/api/tests/${testId}`)
+      .then(async (response) => {
+        const payload: unknown = await response.json();
+        if (!payload || typeof payload !== "object") {
+          throw new Error("Unable to load test questions.");
+        }
+        const data = payload as { questions?: unknown; error?: unknown };
+        if (!response.ok) {
+          throw new Error(typeof data.error === "string" ? data.error : "Unable to load test questions.");
+        }
+        if (!Array.isArray(data.questions) || !data.questions.every(isPublicQuestion)) {
+          throw new Error("The test questions could not be read.");
+        }
+        if (data.questions.length !== questionCount) {
+          throw new Error("The test does not contain the expected number of questions.");
+        }
+        return data.questions;
+      })
+      .then((questions) => {
+        if (!active) return;
+        setTestQuestions(questions);
+        setQuestionsLoading(false);
+      })
+      .catch((cause: unknown) => {
+        if (!active) return;
+        setError(cause instanceof Error ? cause.message : "Unable to load test questions.");
+        setQuestionsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [questionCount, testId]);
+
+  useEffect(() => {
     const timer = window.setInterval(() => {
       setSecondsLeft((remaining) => Math.max(0, remaining - 1));
     }, 1000);
@@ -94,6 +150,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
   }, [secondsLeft, submitMcqs]);
 
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers]);
+  const answeredOrderSet = useMemo(() => new Set(answeredOrders), [answeredOrders]);
 
   function chooseAnswer(value: number) {
     if (!question) return;
@@ -128,6 +185,11 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
               )}
             </p>
           )}
+          {questionsLoading && !question && (
+            <p className="rounded-lg bg-action-soft p-4 text-sm text-navy" role="status">
+              Loading test questions...
+            </p>
+          )}
           {question && (
             <>
               <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
@@ -155,7 +217,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
               </div>
               <div className="mt-8 flex flex-wrap justify-between gap-3">
                 <button
-                  className="rounded-lg border border-slate-300 px-4 py-2 font-semibold disabled:opacity-40"
+                  className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 font-semibold disabled:opacity-40"
                   disabled={order === 1 || submitting}
                   onClick={() => setOrder((value) => value - 1)}
                   type="button"
@@ -164,7 +226,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
                 </button>
                 <div className="flex gap-3">
                   <button
-                    className="rounded-lg bg-red-600 px-5 py-2 font-bold text-white shadow-md hover:bg-red-700 disabled:opacity-50"
+                    className="min-h-11 rounded-lg bg-red-600 px-5 py-2 font-bold text-white shadow-md hover:bg-red-700 disabled:opacity-50"
                     disabled={submitting}
                     onClick={() => setConfirmSubmitOpen(true)}
                     type="button"
@@ -172,7 +234,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
                     {submitting ? "Opening typing test..." : "Submit MCQs"}
                   </button>
                   <button
-                    className="rounded-lg border border-slate-300 px-4 py-2 font-semibold disabled:opacity-40"
+                    className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 font-semibold disabled:opacity-40"
                     disabled={order === questionCount || submitting}
                     onClick={() => setOrder((value) => value + 1)}
                     type="button"
@@ -183,7 +245,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
               </div>
             </>
           )}
-          {!question && !error && (
+          {!questionsLoading && !question && !error && (
             <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-700">
               This question is not available in the local test data.
             </p>
@@ -193,16 +255,16 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
         <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="font-bold text-navy">Question palette</h2>
           <p className="mt-1 text-xs text-slate-500">Sky blue = answered · White = unanswered</p>
-          <div className="mt-4 grid grid-cols-6 gap-2">
+          <div className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-6">
             {Array.from({ length: questionCount }, (_, index) => {
               const number = index + 1;
-              const answered = answeredOrders.includes(number);
+              const answered = answeredOrderSet.has(number);
               return (
                 <button
                   key={number}
                   aria-label={`Go to question ${number}`}
                   aria-current={number === order ? "step" : undefined}
-                  className={`h-9 rounded-md text-xs font-semibold ${
+                  className={`h-11 rounded-md text-xs font-semibold ${
                     number === order
                       ? "bg-navy text-white"
                       : answered
@@ -237,7 +299,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
             <p className="mt-2 text-slate-600">Next move on Typing Test</p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">
               <button
-                className="rounded-lg border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-slate-100"
+                className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-slate-100"
                 onClick={() => {
                   setConfirmSubmitOpen(false);
                   if (order < questionCount) setOrder((value) => value + 1);
@@ -247,7 +309,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
                 NO, NEXT
               </button>
               <button
-                className="rounded-lg bg-red-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-red-700"
+                className="min-h-11 rounded-lg bg-red-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-red-700"
                 onClick={() => {
                   setConfirmSubmitOpen(false);
                   submitMcqs();

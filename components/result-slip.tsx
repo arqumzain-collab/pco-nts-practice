@@ -138,10 +138,10 @@ export function ResultSlip({ resultId }: { resultId: string }) {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="no-print mb-5 flex flex-wrap justify-between gap-3">
         <div className="flex flex-wrap gap-2">
-          <Link className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold" href="/dashboard">← Dashboard</Link>
+          <Link className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold" href="/dashboard">← Dashboard</Link>
           {test && (
             <Link
-              className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100"
+              className="inline-flex min-h-11 items-center rounded-lg border border-red-300 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100"
               href={`/review?test=${encodeURIComponent(getTestSlug(test))}&attempt=${encodeURIComponent(result.id)}`}
             >
               Review Wrong Answers
@@ -149,7 +149,7 @@ export function ResultSlip({ resultId }: { resultId: string }) {
           )}
         </div>
         {!summaryOnly && (
-          <button className="rounded-lg bg-sky-gradient px-4 py-2 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" onClick={() => void downloadPdf()}>
+          <button className="min-h-11 rounded-lg bg-sky-gradient px-4 py-2 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" onClick={() => void downloadPdf()}>
             Download PDF
           </button>
         )}
@@ -218,7 +218,7 @@ export function ResultSlip({ resultId }: { resultId: string }) {
           </div>
           <button
             aria-pressed={showWrongOnly}
-            className={`no-print rounded-lg border px-4 py-2 text-sm font-semibold ${
+            className={`no-print min-h-11 rounded-lg border px-4 py-2 text-sm font-semibold ${
               showWrongOnly ? "border-red-300 bg-red-50 text-fail" : "border-slate-300 bg-white text-slate-700 hover:bg-action-soft"
             }`}
             onClick={() => setShowWrongOnly((value) => !value)}

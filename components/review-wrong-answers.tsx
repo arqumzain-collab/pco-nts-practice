@@ -83,7 +83,7 @@ export function ReviewWrongAnswers({
           </h1>
         </div>
         <Link
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-navy hover:bg-action-soft"
+          className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-navy hover:bg-action-soft"
           href="/dashboard"
         >
           Back to Dashboard

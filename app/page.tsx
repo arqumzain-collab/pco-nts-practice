@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { LandingAuthActions } from "@/components/auth-nav";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export const revalidate = 3600;
 
@@ -69,12 +70,12 @@ export default function HomePage() {
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-[#0A1128] via-[#14265A] to-[#1E3A8A]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[42rem] bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),transparent_68%)]" />
-      <div className="relative z-10">
+      <ScrollReveal className="relative z-10">
       <section className="bg-transparent text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-24">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-sky-200">POLICE COMMUNICATION OFFICER • NTS</p>
-            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight text-white sm:text-5xl">
+            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight text-white sm:text-5xl" data-scroll-reveal>
               Test Yourself for PCO Exam
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-slate-300">
@@ -90,8 +91,13 @@ export default function HomePage() {
                 ["150 min", "MCQ timer"],
                 ["10 min", "Typing timer"],
                 ["150", "Total marks"],
-              ].map(([value, label]) => (
-                <div key={label} className="rounded-xl border border-white/10 bg-white/10 p-4">
+              ].map(([value, label], index) => (
+                <div
+                  key={label}
+                  className="rounded-xl border border-white/10 bg-white/10 p-4"
+                  data-scroll-reveal
+                  style={{ transitionDelay: `${index * 55}ms` }}
+                >
                   <p className="text-2xl font-extrabold">{value}</p>
                   <p className="mt-1 text-sm text-slate-300">{label}</p>
                 </div>
@@ -106,21 +112,28 @@ export default function HomePage() {
 
       <section className="border-y border-slate-200 bg-[#F1F5F9]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[0.7fr_1.3fr] md:items-center">
-          <div>
+          <div data-scroll-reveal>
             <p className="text-sm font-bold uppercase tracking-wide text-sky-700">Syllabus</p>
             <h2 className="mt-2 text-2xl font-bold text-navy">Six subject areas</h2>
             <p className="mt-2 text-slate-600">Prepare across the core topics covered in the PCO practice tests.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {categorySummary.map((category) => (
-              <span key={category} className="rounded-full border border-slate-200 bg-action-soft px-4 py-2 text-sm font-medium text-slate-700">{category}</span>
+            {categorySummary.map((category, index) => (
+              <span
+                key={category}
+                className="rounded-full border border-slate-200 bg-action-soft px-4 py-2 text-sm font-medium text-slate-700"
+                data-scroll-reveal
+                style={{ transitionDelay: `${index * 55}ms` }}
+              >
+                {category}
+              </span>
             ))}
           </div>
         </div>
       </section>
       <section aria-labelledby="pco-responsibilities-title" className="bg-[#0A1128] px-4 py-14 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-3xl text-center">
+          <div className="mx-auto max-w-3xl text-center" data-scroll-reveal>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-sky-300">Role &amp; responsibilities</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl" id="pco-responsibilities-title">
               Police Communication Officer (PCO)
@@ -128,27 +141,31 @@ export default function HomePage() {
           </div>
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pcoResponsibilities.map((responsibility, index) => (
-              <article
-                className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/10 p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300/50 hover:bg-white/15 hover:shadow-lg sm:p-6"
+              <div
+                data-scroll-reveal
                 key={responsibility}
+                style={{ transitionDelay: `${index * 45}ms` }}
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-sm font-extrabold text-sky-200 transition group-hover:bg-action group-hover:text-white">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="text-sm leading-7 text-slate-200 sm:text-base">{responsibility}</p>
-              </article>
+                <article className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/10 p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300/50 hover:bg-white/15 hover:shadow-lg sm:p-6">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-sm font-extrabold text-sky-200 transition group-hover:bg-action group-hover:text-white">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <p className="text-sm leading-7 text-slate-200 sm:text-base">{responsibility}</p>
+                </article>
+              </div>
             ))}
           </div>
         </div>
       </section>
       <footer className="bg-navy px-4 py-8 text-white sm:px-6 sm:py-10" id="about">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-start gap-4">
+          <div className="flex items-start gap-4" data-scroll-reveal>
             <Image
               src="/profile.jpg"
               alt="Hafiz Arqum Zain"
               width={80}
               height={80}
+              sizes="(min-width: 640px) 80px, 64px"
               className="h-16 w-16 shrink-0 -scale-x-100 rounded-full object-cover ring-2 ring-white/20 sm:h-20 sm:w-20"
             />
             <div>
@@ -159,7 +176,7 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap justify-center gap-3 md:justify-end">
+          <div className="flex flex-wrap justify-center gap-3 md:justify-end" data-scroll-reveal>
             {socialLinks.map(({ name, href, hoverColor, icon }) => {
               const iconContent = (
                 <svg aria-hidden="true" className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor">
@@ -187,11 +204,11 @@ export default function HomePage() {
             })}
           </div>
         </div>
-        <div className="mx-auto mt-8 max-w-7xl border-t border-slate-700 pt-4">
+        <div className="mx-auto mt-8 max-w-7xl border-t border-slate-700 pt-4" data-scroll-reveal>
           <p className="text-xs text-slate-300">© {new Date().getFullYear()} Hafiz Arqum Zain. All Rights Reserved.</p>
         </div>
       </footer>
-      </div>
+      </ScrollReveal>
     </div>
   );
 }

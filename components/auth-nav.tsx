@@ -74,7 +74,7 @@ export function AuthNav() {
         aria-controls="site-sidebar"
         aria-expanded={sidebarOpen}
         aria-label="Open menu"
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-action text-white shadow-sm hover:bg-action-hover"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-action text-white shadow-sm hover:bg-action-hover"
         onClick={() => setSidebarOpen(true)}
         type="button"
       >
@@ -95,7 +95,7 @@ export function AuthNav() {
           </Link>
           <span className="hidden max-w-40 truncate sm:inline" title={user.displayName}>{user.displayName}</span>
           <button
-            className="rounded-md border border-white/40 px-3 py-2 font-semibold hover:bg-white/10"
+            className="min-h-11 rounded-md border border-white/40 px-3 py-2 font-semibold hover:bg-white/10"
             onClick={() => void signOut()}
             type="button"
           >
@@ -104,9 +104,9 @@ export function AuthNav() {
         </>
       ) : !authLoading ? (
         <>
-          <Link className="hover:text-action" href="/login">Login</Link>
+          <Link className="inline-flex min-h-11 items-center hover:text-action" href="/login">Login</Link>
           <Link
-            className="rounded-md bg-sky-gradient px-4 py-2 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none"
+            className="inline-flex min-h-11 items-center rounded-md bg-sky-gradient px-4 py-2 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none"
             href="/register"
           >
             Register
@@ -130,7 +130,7 @@ export function AuthNav() {
               </div>
               <button
                 aria-label="Close menu"
-                className="rounded-md p-2 text-slate-600 hover:bg-slate-100"
+                className="grid min-h-11 min-w-11 place-items-center rounded-md p-2 text-slate-600 hover:bg-slate-100"
                 onClick={() => setSidebarOpen(false)}
                 type="button"
               >
@@ -139,7 +139,7 @@ export function AuthNav() {
             </div>
             <hr className="my-5 border-slate-200" />
             <nav aria-label="Sidebar" className="flex flex-col gap-1">
-              <Link className="rounded-lg px-3 py-2 font-semibold hover:bg-action-soft" href="/dashboard" onClick={() => setSidebarOpen(false)}>
+              <Link className="flex min-h-11 items-center rounded-lg px-3 py-2 font-semibold hover:bg-action-soft" href="/dashboard" onClick={() => setSidebarOpen(false)}>
                 Dashboard
               </Link>
               <hr className="my-3 border-slate-200" />
@@ -154,7 +154,7 @@ export function AuthNav() {
                     <button
                       aria-controls={categoryId}
                       aria-expanded={expanded}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-semibold hover:bg-action-soft"
+                      className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left font-semibold hover:bg-action-soft"
                       onClick={() => setExpandedCategory(expanded ? null : name)}
                       type="button"
                     >
@@ -165,7 +165,7 @@ export function AuthNav() {
                       <div className="flex flex-col gap-1 pl-3" id={categoryId}>
                         {testIds.map((testId) => (
                           <Link
-                            className="block w-full rounded-lg px-3 py-2 hover:bg-action-soft"
+                            className="flex min-h-11 w-full items-center rounded-lg px-3 py-2 hover:bg-action-soft"
                             href={`/test/${testId}?restart=1`}
                             key={testId}
                             onClick={() => setSidebarOpen(false)}
@@ -181,7 +181,7 @@ export function AuthNav() {
             </nav>
             <hr className="my-5 border-slate-200" />
             <Link
-              className="rounded-lg px-3 py-2 font-semibold hover:bg-action-soft"
+              className="flex min-h-11 items-center rounded-lg px-3 py-2 font-semibold hover:bg-action-soft"
               href="/#about"
               onClick={() => setSidebarOpen(false)}
             >
@@ -260,12 +260,18 @@ export function LandingAuthActions() {
     <div className="mt-8 flex flex-wrap gap-3">
       {signedIn ? (
         <>
-          <Link className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" href="/dashboard">
+          <Link
+            className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none"
+            data-scroll-reveal
+            href="/dashboard"
+          >
             Go to Dashboard
           </Link>
           <button
             className="rounded-lg border border-white bg-white px-5 py-3 font-bold text-navy hover:bg-slate-100"
+            data-scroll-reveal
             onClick={() => void signOut()}
+            style={{ transitionDelay: "55ms" }}
             type="button"
           >
             Logout
@@ -273,10 +279,19 @@ export function LandingAuthActions() {
         </>
       ) : (
         <>
-          <Link className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none" href="/login">
+          <Link
+            className="rounded-lg bg-sky-gradient px-5 py-3 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none"
+            data-scroll-reveal
+            href="/login"
+          >
             Login
           </Link>
-          <Link className="rounded-lg border border-white bg-white px-5 py-3 font-semibold text-navy hover:bg-slate-100" href="/register">
+          <Link
+            className="rounded-lg border border-white bg-white px-5 py-3 font-semibold text-navy hover:bg-slate-100"
+            data-scroll-reveal
+            href="/register"
+            style={{ transitionDelay: "55ms" }}
+          >
             Register
           </Link>
         </>
