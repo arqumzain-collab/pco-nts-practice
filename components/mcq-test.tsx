@@ -31,6 +31,7 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
   const [secondsLeft, setSecondsLeft] = useState(durationSeconds);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const submitted = useRef(false);
 
   useEffect(() => {
@@ -163,9 +164,9 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
                 </button>
                 <div className="flex gap-3">
                   <button
-                    className="rounded-lg bg-sky-gradient px-5 py-2 font-bold text-white shadow-md hover:bg-action-hover hover:bg-none disabled:opacity-50"
+                    className="rounded-lg bg-red-600 px-5 py-2 font-bold text-white shadow-md hover:bg-red-700 disabled:opacity-50"
                     disabled={submitting}
-                    onClick={submitMcqs}
+                    onClick={() => setConfirmSubmitOpen(true)}
                     type="button"
                   >
                     {submitting ? "Opening typing test..." : "Submit MCQs"}
@@ -222,6 +223,43 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
           </div>
         </aside>
       </div>
+      {confirmSubmitOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4">
+          <section
+            aria-labelledby="confirm-submit-title"
+            aria-modal="true"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            role="dialog"
+          >
+            <h2 className="text-xl font-bold text-navy" id="confirm-submit-title">
+              Are you sure to submit test?
+            </h2>
+            <p className="mt-2 text-slate-600">Next move on Typing Test</p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <button
+                className="rounded-lg border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-slate-100"
+                onClick={() => {
+                  setConfirmSubmitOpen(false);
+                  if (order < questionCount) setOrder((value) => value + 1);
+                }}
+                type="button"
+              >
+                NO, NEXT
+              </button>
+              <button
+                className="rounded-lg bg-red-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-red-700"
+                onClick={() => {
+                  setConfirmSubmitOpen(false);
+                  submitMcqs();
+                }}
+                type="button"
+              >
+                YES, SUBMIT
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

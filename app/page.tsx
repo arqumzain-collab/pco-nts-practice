@@ -130,7 +130,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <footer className="bg-navy px-4 py-8 text-white sm:px-6 sm:py-10">
+      <footer className="bg-navy px-4 py-8 text-white sm:px-6 sm:py-10" id="about">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4">
             <Image
