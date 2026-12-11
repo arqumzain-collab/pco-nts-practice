@@ -54,18 +54,26 @@ export function TypingTest({ testId }: { testId: number }) {
     setSecondsLeft(Math.max(0, durationSeconds - Math.floor((Date.now() - startedAt) / 1000)));
 
     let active = true;
-    fetch(`/api/typing/${testId}`)
-      .then(async (response) => {
+    async function loadParagraph() {
+      try {
+        if (!supabase) throw new Error("Supabase is not configured. Configure it before taking a test.");
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) throw new Error("Sign in to load the typing test.");
+
+        const response = await fetch(`/api/typing/${testId}`, {
+          headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
+        });
         const payload = (await response.json()) as TypingParagraph | { error: string };
         if (!response.ok) throw new Error("error" in payload ? payload.error : "Unable to load typing text.");
-        return payload as TypingParagraph;
-      })
-      .then((data) => {
-        if (active) setParagraph(data);
-      })
-      .catch((cause: unknown) => {
+        if (active) setParagraph(payload as TypingParagraph);
+      } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "Unable to load typing text.");
-      });
+      }
+    }
+
+    void loadParagraph();
+
     return () => {
       active = false;
     };

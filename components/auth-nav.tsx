@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { syncServerSessionCookie } from "@/lib/session-cookie";
 
 const testCategories = [
   { name: "Easy Test", testIds: [1, 2, 3] },
@@ -23,6 +24,7 @@ export function AuthNav() {
   const [user, setUser] = useState<{ displayName: string; email: string } | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [logoutError, setLogoutError] = useState("");
+  const [sessionCookieError, setSessionCookieError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
@@ -33,18 +35,37 @@ export function AuthNav() {
       return;
     }
 
-    void supabase.auth.getSession().then(({ data }) => {
-      const sessionUser = data.session?.user;
-      setUser(sessionUser
-        ? { displayName: getDisplayName(sessionUser), email: sessionUser.email ?? "" }
-        : null);
-      setAuthLoading(false);
-    });
+    let initialSessionChecked = false;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session
         ? { displayName: getDisplayName(session.user), email: session.user.email ?? "" }
         : null);
       setAuthLoading(false);
+      if (initialSessionChecked) {
+        void syncServerSessionCookie(session?.access_token ?? null).then(
+          () => setSessionCookieError(""),
+          () => setSessionCookieError("Unable to update the server-side sign-in session. Please sign in again."),
+        );
+      }
+    });
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      initialSessionChecked = true;
+      if (error) {
+        setSessionCookieError("Unable to verify your sign-in session. Please sign in again.");
+        return;
+      }
+      const sessionUser = data.session?.user;
+      setUser(sessionUser
+        ? { displayName: getDisplayName(sessionUser), email: sessionUser.email ?? "" }
+        : null);
+      setAuthLoading(false);
+      void syncServerSessionCookie(data.session?.access_token ?? null).then(
+        () => setSessionCookieError(""),
+        () => setSessionCookieError("Unable to update the server-side sign-in session. Please sign in again."),
+      );
+    }).catch(() => {
+      setSessionCookieError("Unable to verify your sign-in session. Please sign in again.");
     });
 
     return () => subscription.unsubscribe();
@@ -60,6 +81,7 @@ export function AuthNav() {
         setLogoutError(error.message);
         return;
       }
+      await syncServerSessionCookie(null);
       setUser(null);
       router.replace("/");
       router.refresh();
@@ -114,6 +136,7 @@ export function AuthNav() {
         </>
       ) : null}
       {logoutError && <span className="text-xs text-red-200" role="alert">{logoutError}</span>}
+      {sessionCookieError && <span className="text-xs text-red-200" role="alert">{sessionCookieError}</span>}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50" onClick={() => setSidebarOpen(false)}>
           <div aria-hidden="true" className="absolute inset-0 bg-slate-950/50" />
@@ -245,6 +268,7 @@ export function LandingAuthActions() {
         setLogoutError(error.message);
         return;
       }
+      await syncServerSessionCookie(null);
       setSignedIn(false);
       router.refresh();
     } catch (cause) {

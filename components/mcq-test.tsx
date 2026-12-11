@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import { testsById } from "@/lib/test-definitions";
 import type { PublicQuestion } from "@/lib/types";
 
@@ -89,8 +90,16 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
     setTestQuestions([]);
     setError("");
 
-    fetch(`/api/tests/${testId}`)
-      .then(async (response) => {
+    async function loadQuestions() {
+      try {
+        if (!supabase) throw new Error("Supabase is not configured. Configure it before taking a test.");
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) throw new Error("Sign in to load test questions.");
+
+        const response = await fetch(`/api/tests/${testId}`, {
+          headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
+        });
         const payload: unknown = await response.json();
         if (!payload || typeof payload !== "object") {
           throw new Error("Unable to load test questions.");
@@ -105,18 +114,15 @@ export function McqTest({ testId, startFresh = false }: { testId: number; startF
         if (data.questions.length !== questionCount) {
           throw new Error("The test does not contain the expected number of questions.");
         }
-        return data.questions;
-      })
-      .then((questions) => {
-        if (!active) return;
-        setTestQuestions(questions);
-        setQuestionsLoading(false);
-      })
-      .catch((cause: unknown) => {
-        if (!active) return;
-        setError(cause instanceof Error ? cause.message : "Unable to load test questions.");
-        setQuestionsLoading(false);
-      });
+        if (active) setTestQuestions(data.questions);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Unable to load test questions.");
+      } finally {
+        if (active) setQuestionsLoading(false);
+      }
+    }
+
+    void loadQuestions();
 
     return () => {
       active = false;

@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse, ApiError } from "@/lib/api-error";
+import { requireTestContentUser } from "@/lib/server-auth";
 import { testsById } from "@/lib/test-definitions";
 import { getTypingParagraph } from "@/lib/typing-paragraphs";
 import { getSupabaseAdminClient, isSupabaseConfigured } from "@/lib/server-supabase";
@@ -8,10 +9,11 @@ export const dynamic = "force-dynamic";
 export const preferredRegion = "sin1";
 
 export async function GET(
-  _request: Request,
+  request: NextRequest,
   { params }: { params: { testId: string } },
 ) {
   try {
+    await requireTestContentUser(request);
     const testId = Number(params.testId);
     if (!testsById.has(testId)) throw new ApiError("Test not found.", 404);
 

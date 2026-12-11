@@ -1,15 +1,12 @@
 import { notFound } from "next/navigation";
 import { AuthGuard } from "@/components/auth-guard";
 import { McqTest } from "@/components/mcq-test";
+import { requirePageUser } from "@/lib/server-page-auth";
 import { tests } from "@/lib/test-definitions";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
-  return tests.map((test) => ({ testId: String(test.id) }));
-}
-
-export default function TestPage({
+export default async function TestPage({
   params,
   searchParams,
 }: {
@@ -18,6 +15,7 @@ export default function TestPage({
 }) {
   const testId = Number(params.testId);
   if (!tests.some((test) => test.id === testId)) notFound();
+  await requirePageUser(`/test/${testId}`);
   return (
     <AuthGuard>
       <McqTest testId={testId} startFresh={searchParams.restart === "1"} />

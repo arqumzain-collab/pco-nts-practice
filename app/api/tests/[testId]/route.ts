@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiErrorResponse, ApiError } from "@/lib/api-error";
 import { getStaticQuestion } from "@/lib/question-bank";
+import { requireTestContentUser } from "@/lib/server-auth";
 import { testsById } from "@/lib/test-definitions";
 import { getSupabaseAdminClient, isSupabaseConfigured } from "@/lib/server-supabase";
 
@@ -12,6 +13,7 @@ export async function GET(
   { params }: { params: { testId: string } },
 ) {
   try {
+    await requireTestContentUser(request);
     const testId = Number(params.testId);
     const questionParam = request.nextUrl.searchParams.get("question");
     const order = questionParam === null ? null : Number(questionParam);

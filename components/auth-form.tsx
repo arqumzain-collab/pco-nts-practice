@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { syncServerSessionCookie } from "@/lib/session-cookie";
 
 type AuthFormProps = {
   mode: "login" | "signup";
@@ -46,6 +47,11 @@ export function AuthForm({ mode }: AuthFormProps) {
         setNotice("Account created. Check your email to confirm the account, then sign in.");
         return;
       }
+      if (!result.data.session) {
+        setError("Sign in did not return an active session.");
+        return;
+      }
+      await syncServerSessionCookie(result.data.session.access_token);
       router.replace("/dashboard");
       router.refresh();
     } catch (cause) {
