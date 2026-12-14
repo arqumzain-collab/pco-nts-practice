@@ -14,6 +14,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -88,15 +89,26 @@ export function AuthForm({ mode }: AuthFormProps) {
       </label>
       <label className="block text-sm font-medium text-slate-700">
         Password
-        <input
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
-          className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5"
-          minLength={8}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-          type="password"
-          value={password}
-        />
+        <div className="relative mt-2">
+          <input
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-16"
+            minLength={8}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            type={showPassword ? "text" : "password"}
+            value={password}
+          />
+          <button
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-sm font-semibold text-slate-600 hover:text-navy"
+            onClick={() => setShowPassword((visible) => !visible)}
+            type="button"
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
       </label>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
