@@ -166,6 +166,9 @@ export function Dashboard() {
     (best, result) => !best || result.total_marks > best.total_marks ? result : best,
     null,
   );
+  const bestTestNumber = bestResult
+    ? getResultTest(bestResult)?.id ?? bestResult.test_id.match(/\d+/)?.[0]
+    : undefined;
   const latestResultsByTest = useMemo(() => {
     const latest = new Map<number, ResultSummary>();
     for (const result of results) {
@@ -210,7 +213,22 @@ export function Dashboard() {
           </div>
         )}
 
-        <section aria-label="Practice summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Study resources" className="mb-7 grid gap-3 sm:grid-cols-2">
+          <Link
+            className="inline-flex min-h-14 items-center justify-center rounded-xl bg-sky-700 px-5 py-3 text-center font-bold text-white shadow-sm transition hover:bg-sky-800"
+            href="/notes?file=psca"
+          >
+            📘 PSCA Complete Knowledge Book
+          </Link>
+          <Link
+            className="inline-flex min-h-14 items-center justify-center rounded-xl bg-emerald-700 px-5 py-3 text-center font-bold text-white shadow-sm transition hover:bg-emerald-800"
+            href="/notes?file=pco500"
+          >
+            📗 PCO NTS Practice MCQs
+          </Link>
+        </section>
+
+        <section aria-label="Practice summary" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
           {[
             {
               label: "Total tests given",
@@ -232,7 +250,7 @@ export function Dashboard() {
             },
             {
               label: "Best test",
-              value: loading ? "—" : bestResult ? (getResultTest(bestResult)?.title ?? bestResult.test_name) : "—",
+              value: loading ? "—" : bestResult ? `Test ${bestTestNumber ?? "—"}` : "—",
               detail: bestResult ? `${bestResult.total_marks} / 150 marks` : "No score yet",
               accent: "bg-amber-500",
             },
@@ -240,7 +258,7 @@ export function Dashboard() {
             <article className="relative overflow-hidden rounded-2xl border border-white bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6" key={stat.label}>
               <span aria-hidden="true" className={`absolute left-0 top-0 h-full w-1 ${stat.accent}`} />
               <p className="text-sm font-semibold text-slate-500">{stat.label}</p>
-              <p className="mt-3 truncate text-2xl font-extrabold text-navy" title={stat.value}>{stat.value}</p>
+              <p className={`mt-3 ${stat.label === "Best test" ? "text-lg sm:text-2xl" : "text-2xl"} font-extrabold text-navy`}>{stat.value}</p>
               <p className="mt-1 text-xs text-slate-500">{stat.detail}</p>
             </article>
           ))}
@@ -303,18 +321,18 @@ export function Dashboard() {
             <h2 className="mt-1 text-xl font-bold text-navy sm:text-2xl">Choose a test</h2>
             <p className="mt-1 text-sm text-slate-500">Start or continue one of the ten practice tests.</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {tests.map((test) => (
               <Link
-                className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-sky-300 hover:bg-sky-50 hover:shadow-sm"
+                className="group flex min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 transition hover:border-sky-300 hover:bg-sky-50 hover:shadow-sm sm:gap-3 sm:p-3 xl:p-4"
                 href={`/test/${test.id}?restart=1`}
                 key={test.id}
               >
-                <span>
-                  <span className="block font-bold text-navy">Test {test.id}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{test.title.split(" - ")[1]}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-navy sm:text-base">Test {test.id}</span>
+                  <span className="mt-1 block break-words text-[11px] leading-4 text-slate-500 sm:text-xs">{test.title.split(" - ")[1]}</span>
                 </span>
-                <span aria-hidden="true" className="text-lg font-semibold text-sky-600 transition group-hover:translate-x-0.5">→</span>
+                <span aria-hidden="true" className="shrink-0 text-lg font-semibold text-sky-600 transition group-hover:translate-x-0.5">→</span>
               </Link>
             ))}
           </div>
@@ -401,7 +419,7 @@ export function Dashboard() {
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center">
                 <p className="font-semibold text-slate-700">No recent tests</p>
                 <p className="mt-1 text-sm text-slate-500">Your completed tests and scores will appear here.</p>
-                <Link className="mt-4 inline-flex rounded-lg bg-sky-gradient px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-action-hover hover:bg-none" href="/test/1?restart=1">
+                <Link className="mt-4 flex w-full items-center justify-center rounded-lg bg-sky-gradient px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-action-hover hover:bg-none" href="/test/1?restart=1">
                   Start Test 1
                 </Link>
               </div>
