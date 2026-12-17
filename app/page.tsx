@@ -91,7 +91,7 @@ export default function HomePage() {
               {[
                 ["120", "MCQs"],
                 ["150 min", "MCQ timer"],
-                ["10 min", "Typing timer"],
+                ["5 min", "Typing timer"],
                 ["150", "Total marks"],
               ].map(([value, label], index) => (
                 <div
@@ -106,7 +106,7 @@ export default function HomePage() {
               ))}
             </div>
             <p className="mt-5 text-sm leading-6 text-slate-300">
-              Each test includes 120 MCQs, a 150-minute MCQ timer, and 30 typing marks for 150 total marks.
+              Each test includes 120 MCQs, a 150-minute MCQ timer, a 5-minute typing timer, and 30 typing marks for 150 total marks.
             </p>
           </div>
         </div>
