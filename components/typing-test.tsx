@@ -28,17 +28,20 @@ function countCorrectWords(typedText: string, targetText: string) {
 export function TypingTest({ testId }: { testId: number }) {
   const router = useRouter();
   const test = testsById.get(testId);
-  const durationMinutes = test?.typingDurationMinutes ?? 10;
+  const durationMinutes = 5;
   const durationSeconds = durationMinutes * 60;
   const attemptId = testId <= 2 ? `easy-${testId}` : String(testId - 2);
   const [paragraph, setParagraph] = useState<TypingParagraph | null>(null);
   const [typedText, setTypedText] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(durationSeconds);
+  const [isFinished, setIsFinished] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [retryVisible, setRetryVisible] = useState(false);
   const submitted = useRef(false);
   const completed = useRef(false);
+  const finished = useRef(false);
+  const startedAtRef = useRef<number | null>(null);
   const submissionSequence = useRef(0);
   const submissionTime = useRef<number | null>(null);
 
@@ -50,6 +53,7 @@ export function TypingTest({ testId }: { testId: number }) {
     setTypedText(localStorage.getItem(`pco-typing-${attemptId}`) ?? "");
     const storedStart = Number(localStorage.getItem(`pco-typing-start-${attemptId}`));
     const startedAt = Number.isFinite(storedStart) && storedStart > 0 ? storedStart : Date.now();
+    startedAtRef.current = startedAt;
     localStorage.setItem(`pco-typing-start-${attemptId}`, String(startedAt));
     setSecondsLeft(Math.max(0, durationSeconds - Math.floor((Date.now() - startedAt) / 1000)));
 
@@ -195,19 +199,70 @@ export function TypingTest({ testId }: { testId: number }) {
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setSecondsLeft((remaining) => Math.max(0, remaining - 1));
-    }, 1000);
+      if (finished.current) {
+        window.clearInterval(timer);
+        return;
+      }
+
+      const startedAt = startedAtRef.current;
+      if (startedAt === null) return;
+      const elapsedSeconds = Math.floor((Date.now() - startedAt) / 1000);
+      const remaining = Math.max(0, durationSeconds - elapsedSeconds);
+      setSecondsLeft(remaining);
+      if (remaining === 0) window.clearInterval(timer);
+    }, 200);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [durationSeconds]);
+
+  const finishTest = useCallback((timeTakenSeconds: number) => {
+    if (finished.current) return;
+    const elapsed = Math.min(durationSeconds, Math.max(1, timeTakenSeconds));
+    finished.current = true;
+    setIsFinished(true);
+    setSecondsLeft(durationSeconds - elapsed);
+    void submitResult(elapsed);
+  }, [durationSeconds, submitResult]);
 
   useEffect(() => {
-    if (secondsLeft === 0) void submitResult(durationSeconds);
-  }, [durationSeconds, secondsLeft, submitResult]);
+    if (secondsLeft === 0 && paragraph) finishTest(durationSeconds);
+  }, [durationSeconds, finishTest, paragraph, secondsLeft]);
+
+  useEffect(() => {
+    if (!paragraph || finished.current || typedText.trim() !== paragraph.body.trim()) return;
+    const startedAt = startedAtRef.current;
+    if (startedAt === null) return;
+    const elapsed = Math.min(
+      durationSeconds,
+      Math.max(1, Math.floor((Date.now() - startedAt) / 1000)),
+    );
+    finishTest(elapsed);
+  }, [durationSeconds, finishTest, paragraph, typedText]);
 
   const elapsed = durationSeconds - secondsLeft;
   const correctWords = paragraph ? countCorrectWords(typedText, paragraph.body) : 0;
   const wpm = elapsed > 0 ? Math.floor((correctWords * 60) / elapsed) : 0;
   const typingScore = Math.min(30, wpm);
+  const typedWords = typedText.match(/\S+/g) ?? [];
+  const activeWordIndex =
+    typedWords.length > 0 && !/\s$/.test(typedText) ? typedWords.length - 1 : -1;
+  const completedWordCount = typedWords.length - Number(activeWordIndex >= 0);
+  let paragraphWordIndex = 0;
+  const paragraphTokens = paragraph?.body.match(/\S+|\s+/g)?.map((token) => {
+    if (/^\s+$/.test(token)) return { text: token, className: undefined };
+
+    const wordIndex = paragraphWordIndex++;
+    let className = "text-slate-400";
+    if (wordIndex < completedWordCount) {
+      className =
+        normalizedWord(typedWords[wordIndex]) === normalizedWord(token)
+          ? "font-semibold text-green-700"
+          : "font-semibold text-red-700";
+    } else if (wordIndex === activeWordIndex) {
+      className = "font-semibold text-slate-900 underline decoration-2 underline-offset-4";
+    }
+
+    return { text: token, className };
+  }) ?? [];
 
   function updateText(value: string) {
     setTypedText(value);
@@ -216,7 +271,7 @@ export function TypingTest({ testId }: { testId: number }) {
 
   function confirmSubmission() {
     if (secondsLeft === 0) {
-      void submitResult(durationSeconds);
+      finishTest(durationSeconds);
       return;
     }
 
@@ -224,10 +279,9 @@ export function TypingTest({ testId }: { testId: number }) {
       return;
     }
 
-    const storedStart = Number(localStorage.getItem(`pco-typing-start-${attemptId}`));
-    const startedAt = Number.isFinite(storedStart) && storedStart > 0 ? storedStart : Date.now();
-    const elapsed = Math.min(durationSeconds, Math.max(1, Math.floor((Date.now() - startedAt) / 1000)));
-    void submitResult(elapsed);
+    const startedAt = startedAtRef.current;
+    const elapsed = startedAt === null ? durationSeconds : Math.floor((Date.now() - startedAt) / 1000);
+    finishTest(elapsed);
   }
 
   return (
@@ -247,14 +301,18 @@ export function TypingTest({ testId }: { testId: number }) {
         {paragraph ? (
           <>
             <h2 className="font-bold text-slate-800">{paragraph.title}</h2>
-            <p className="mt-3 rounded-xl bg-action-soft p-4 text-base leading-7 text-slate-700">{paragraph.body}</p>
+            <p className="mt-3 rounded-xl bg-action-soft p-4 text-base leading-7 text-slate-700">
+              {paragraphTokens.map((token, index) => (
+                <span className={token.className} key={index}>{token.text}</span>
+              ))}
+            </p>
             <label className="mt-6 block text-sm font-semibold text-slate-700" htmlFor="typing-input">Type the text here</label>
             <textarea
               autoCapitalize="off"
               autoComplete="off"
               autoCorrect="off"
               className="mt-2 min-h-48 w-full resize-y rounded-xl border border-slate-300 p-4 leading-7 focus:border-action"
-              disabled={secondsLeft === 0 || busy || submitted.current}
+              disabled={isFinished || secondsLeft === 0 || busy}
               id="typing-input"
               onChange={(event) => updateText(event.target.value)}
               onContextMenu={(event) => event.preventDefault()}

@@ -5,7 +5,7 @@ export const tests: TestDefinition[] = [
     "id": 1,
     "title": "Test 1 - Easy",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       1105,
@@ -134,7 +134,7 @@ export const tests: TestDefinition[] = [
     "id": 2,
     "title": "Test 2 - Easy",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       1013,
@@ -263,7 +263,7 @@ export const tests: TestDefinition[] = [
     "id": 3,
     "title": "Test 3 - Medium",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       947,
@@ -392,7 +392,7 @@ export const tests: TestDefinition[] = [
     "id": 4,
     "title": "Test 4 - Medium",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       898,
@@ -521,7 +521,7 @@ export const tests: TestDefinition[] = [
     "id": 5,
     "title": "Test 5 - Medium",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       640,
@@ -650,7 +650,7 @@ export const tests: TestDefinition[] = [
     "id": 6,
     "title": "Test 6 - Medium",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       845,
@@ -779,7 +779,7 @@ export const tests: TestDefinition[] = [
     "id": 7,
     "title": "Test 7 - Hard",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       807,
@@ -908,7 +908,7 @@ export const tests: TestDefinition[] = [
     "id": 8,
     "title": "Test 8 - Hard",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       891,
@@ -1037,7 +1037,7 @@ export const tests: TestDefinition[] = [
     "id": 9,
     "title": "Test 9 - Hard",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       157,
@@ -1166,7 +1166,7 @@ export const tests: TestDefinition[] = [
     "id": 10,
     "title": "Test 10 - Hard",
     "durationMinutes": 150,
-    "typingDurationMinutes": 10,
+    "typingDurationMinutes": 5,
     "questionCount": 120,
     "questionIds": [
       40,
