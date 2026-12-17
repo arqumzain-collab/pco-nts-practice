@@ -2,21 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-const notificationSessionKey = "pco-nts-roll-slip-notification-shown";
-
-export function LandingNotification() {
+export function RollNumberSlipNotification({ sessionKey }: { sessionKey: string }) {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    if (sessionStorage.getItem(notificationSessionKey)) return;
-
-    const timeoutId = window.setTimeout(() => {
-      sessionStorage.setItem(notificationSessionKey, "true");
-      setIsOpen(true);
-    }, 1000);
-
-    return () => window.clearTimeout(timeoutId);
-  }, []);
+    if (sessionStorage.getItem(sessionKey)) return;
+    sessionStorage.setItem(sessionKey, "true");
+    setIsOpen(true);
+  }, [sessionKey]);
 
   if (!isOpen) return null;
 

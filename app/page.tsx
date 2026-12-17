@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { LandingAuthActions } from "@/components/auth-nav";
-import { LandingNotification } from "@/components/landing-notification";
+import { RollNumberSlipNotification } from "@/components/landing-notification";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
 export const revalidate = 3600;
@@ -70,7 +70,7 @@ const socialLinks = [
 export default function HomePage() {
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-[#0A1128] via-[#14265A] to-[#1E3A8A]">
-      <LandingNotification />
+      <RollNumberSlipNotification sessionKey="slipPopupLanding" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[42rem] bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),transparent_68%)]" />
       <ScrollReveal className="relative z-10">
       <section className="bg-transparent text-white">

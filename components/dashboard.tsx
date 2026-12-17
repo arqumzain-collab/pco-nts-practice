@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { getTestSlug, tests } from "@/lib/test-definitions";
+import { RollNumberSlipNotification } from "@/components/landing-notification";
 
 type StoredAnswer = {
   question_id: number;
@@ -183,6 +184,7 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-sky-50 via-[#f0f7ff] to-white">
+      <RollNumberSlipNotification sessionKey="slipPopupDashboard" />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
