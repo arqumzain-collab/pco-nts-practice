@@ -18,7 +18,7 @@ export function RollNumberSlipNotification({ sessionKey }: { sessionKey: string 
       <section
         aria-labelledby="landing-notification-title"
         aria-modal="true"
-        className="notification-fade-in relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-2xl sm:p-8"
+        className="notification-fade-in relative max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-2xl sm:p-8"
         role="dialog"
       >
         <button
@@ -52,6 +52,29 @@ export function RollNumberSlipNotification({ sessionKey }: { sessionKey: string 
         >
           Download Roll Number Slip
         </a>
+        <div className="mt-4 border-t border-slate-200 pt-3 text-center">
+          <h3 className="text-[15px] font-semibold leading-[1.5] text-slate-900">Your PCO Test Pattern</h3>
+          <div className="mt-1 space-y-1 text-[13px] leading-[1.5] text-slate-600">
+            <p>
+              Total Marks: <strong className="font-semibold">150</strong>
+            </p>
+            <p>
+              <strong className="font-semibold">120</strong> Marks — MCQs
+            </p>
+            <p>
+              <strong className="font-semibold">30</strong> Marks — Typing Test
+            </p>
+            <p>
+              <strong className="font-semibold">75</strong> marks to pass the test.
+            </p>
+            <p>
+              <strong className="font-semibold">110+</strong> marks to get shortlisted.
+            </p>
+          </div>
+          <p className="mt-2 text-[13px] font-medium leading-[1.5] text-blue-700">
+            Aim high. Don&apos;t just pass, get shortlisted.
+          </p>
+        </div>
         <div className="mt-4 flex justify-center">
           <button
             className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
